@@ -254,3 +254,23 @@ fn disjoint_gates_commute_exactly() {
         }
     }
 }
+
+#[test]
+fn json_numbers_roundtrip_f64_bits() {
+    use qubit_core::Rng;
+    use qubit_studio::json::{Json, parse};
+
+    let mut rng = Rng::new(0x150C);
+    let mut tested = 0;
+    while tested < 200 {
+        let value = f64::from_bits(rng.next_u64());
+        if !value.is_finite() || value == 0.0 {
+            continue;
+        }
+        let text = Json::number(value).to_string();
+        let parsed = parse(&text).unwrap();
+        let number = parsed.as_f64().unwrap();
+        assert_eq!(number.to_bits(), value.to_bits(), "text={text}");
+        tested += 1;
+    }
+}
