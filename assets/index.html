@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Qubit Studio — local quantum circuit workbench</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-orbit"></span>
+          <span class="brand-core"></span>
+        </span>
+        <span class="brand-name">QUBIT</span>
+        <span class="brand-sub">studio</span>
+        <span class="local-badge">127.0.0.1</span>
+      </div>
+      <div class="topbar-center">
+        <label class="select-label" for="example-select">Example</label>
+        <select id="example-select" class="select"></select>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-optimize" class="btn ghost" type="button" title="Cancel inverse gates, commute disjoint gates and merge rotations">
+          Optimize
+        </button>
+        <button id="btn-run" class="btn primary" type="button" title="Simulate with the current shot and noise settings">
+          <span class="run-icon" aria-hidden="true"></span> Run
+        </button>
+        <span id="status-pill" class="pill idle" role="status">ready</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel palette-panel" aria-label="Gate palette">
+        <div class="panel-title">
+          <h2>Palette</h2>
+          <button id="btn-erase" class="icon-btn" type="button" title="Toggle erase mode">Erase</button>
+        </div>
+        <div class="palette-group" id="palette-single">
+          <p class="group-label">Single qubit</p>
+          <div class="palette-grid" id="palette-1q">
+            <button class="gate-btn kind-h" data-kind="h" type="button" title="Hadamard">H</button>
+            <button class="gate-btn kind-x" data-kind="x" type="button" title="Pauli X">X</button>
+            <button class="gate-btn kind-y" data-kind="y" type="button" title="Pauli Y">Y</button>
+            <button class="gate-btn kind-z" data-kind="z" type="button" title="Pauli Z">Z</button>
+            <button class="gate-btn kind-s" data-kind="s" type="button" title="S = sqrt(Z)">S</button>
+            <button class="gate-btn kind-s" data-kind="sdg" type="button" title="S dagger">S†</button>
+            <button class="gate-btn kind-t" data-kind="t" type="button" title="T = fourth root of Z">T</button>
+            <button class="gate-btn kind-t" data-kind="tdg" type="button" title="T dagger">T†</button>
+            <button class="gate-btn kind-r" data-kind="rx" type="button" title="X rotation">Rx</button>
+            <button class="gate-btn kind-r" data-kind="ry" type="button" title="Y rotation">Ry</button>
+            <button class="gate-btn kind-r" data-kind="rz" type="button" title="Z rotation">Rz</button>
+            <button class="gate-btn kind-r" data-kind="u1" type="button" title="Phase gate">P</button>
+          </div>
+          <label class="param-row" for="param-angle">
+            <span>angle</span>
+            <input id="param-angle" class="input mono" type="text" value="pi/2" spellcheck="false" autocomplete="off">
+          </label>
+        </div>
+        <div class="palette-group">
+          <p class="group-label">Multi qubit</p>
+          <div class="palette-grid wide">
+            <button class="gate-btn kind-cx" data-kind="cx" type="button" title="Controlled X">CX</button>
+            <button class="gate-btn kind-cz" data-kind="cz" type="button" title="Controlled Z">CZ</button>
+            <button class="gate-btn kind-swap" data-kind="swap" type="button" title="Swap">SWAP</button>
+            <button class="gate-btn kind-ccx" data-kind="ccx" type="button" title="Toffoli">CCX</button>
+          </div>
+        </div>
+        <div class="palette-group">
+          <p class="group-label">Classical</p>
+          <div class="palette-grid wide">
+            <button class="gate-btn kind-measure" data-kind="measure" type="button" title="Measure into matching classical bit">M</button>
+            <button class="gate-btn kind-barrier" data-kind="barrier" type="button" title="Insert barrier on all qubits">BAR</button>
+          </div>
+        </div>
+        <div class="palette-footer">
+          <div class="tool-hint" id="tool-hint">Pick a gate, then click a wire.</div>
+          <div class="mini-actions">
+            <button id="btn-undo" class="btn tiny ghost" type="button">Undo</button>
+            <button id="btn-clear" class="btn tiny ghost" type="button">Clear</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel circuit-panel" aria-label="Circuit composer">
+        <div class="circuit-head">
+          <div>
+            <h1>Circuit <span id="circuit-summary" class="summary-chip">0 ops</span></h1>
+            <p class="muted">Click a cell to place the selected gate. Multi-qubit gates collect wires left to right.</p>
+          </div>
+          <div class="qubit-control">
+            <label for="qubit-count">qubits</label>
+            <input id="qubit-count" class="input tiny-input mono" type="number" min="1" max="8" step="1" value="3">
+          </div>
+        </div>
+        <div class="circuit-scroll" id="circuit-scroll">
+          <svg id="circuit-svg" class="circuit-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quantum circuit diagram"></svg>
+          <div id="circuit-empty" class="circuit-empty hidden">
+            <p>An empty canvas.</p>
+            <span>Pick a gate on the left and click a wire to begin.</span>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="btn-step-prev" class="icon-btn" type="button" aria-label="Previous step">◀</button>
+          <input id="step-range" class="range" type="range" min="0" max="0" value="0" step="1" aria-label="Simulation step">
+          <button id="btn-step-next" class="icon-btn" type="button" aria-label="Next step">▶</button>
+          <span id="step-label" class="mono step-label">no trace</span>
+        </div>
+        <div class="run-strip">
+          <label class="field" for="shots">shots
+            <input id="shots" class="input mono" type="number" min="1" max="100000" step="1" value="1024">
+          </label>
+          <label class="field" for="seed">seed
+            <input id="seed" class="input mono" type="number" min="0" step="1" value="7">
+          </label>
+          <label class="check-field" for="record-steps">
+            <input id="record-steps" type="checkbox" checked> capture trace
+          </label>
+          <span class="run-note">statevector · 20 qubit core cap · UI cap 8</span>
+        </div>
+      </section>
+
+      <aside class="panel inspector-panel" aria-label="State inspector">
+        <nav class="tabs" id="tabs" aria-label="Inspector sections">
+          <button class="tab active" data-tab="state" type="button">State</button>
+          <button class="tab" data-tab="histogram" type="button">Histogram</button>
+          <button class="tab" data-tab="qasm" type="button">QASM</button>
+          <button class="tab" data-tab="noise" type="button">Noise</button>
+          <button class="tab" data-tab="diagnostics" type="button">Checks</button>
+        </nav>
+
+        <div class="tab-body active" id="tab-state">
+          <div class="inspector-section">
+            <div class="section-head">
+              <h2>Quantum state</h2>
+              <span id="state-step-chip" class="mini-chip">final</span>
+            </div>
+            <div class="meter">
+              <div class="meter-row"><span>norm</span><strong id="stat-norm" class="mono">—</strong></div>
+              <div class="meter-row"><span>basis dim</span><strong id="stat-dim" class="mono">—</strong></div>
+              <div class="meter-row"><span>measured</span><strong id="stat-measured" class="mono">—</strong></div>
+            </div>
+          </div>
+          <div class="inspector-section">
+            <div class="section-head"><h2>Amplitudes</h2><span class="muted tiny" id="amp-note">run to inspect</span></div>
+            <div class="table-wrap" id="amplitude-table"><p class="empty-note">No state yet. Run the circuit.</p></div>
+          </div>
+          <div class="inspector-section">
+            <div class="section-head"><h2>Probability mass</h2><span class="muted tiny">top basis states</span></div>
+            <div id="probability-bars" class="probability-bars"></div>
+          </div>
+          <div class="inspector-section">
+            <div class="section-head"><h2>Measurements</h2></div>
+            <div id="measurement-list" class="measurement-list"><p class="empty-note">No measurement records.</p></div>
+          </div>
+        </div>
+
+        <div class="tab-body" id="tab-histogram">
+          <div class="section-head"><h2>Shot histogram</h2><span id="histogram-meta" class="mono tiny">—</span></div>
+          <div class="canvas-wrap">
+            <canvas id="histogram-canvas" width="640" height="320" aria-label="Histogram of measurement outcomes"></canvas>
+          </div>
+          <div class="section-head"><h2>Counts</h2><span class="muted tiny">classical basis</span></div>
+          <div id="histogram-list" class="histogram-list"><p class="empty-note">Run with shots to populate.</p></div>
+        </div>
+
+        <div class="tab-body" id="tab-qasm">
+          <div class="section-head"><h2>OpenQASM 2.0</h2><span class="mini-chip">subset</span></div>
+          <textarea id="qasm-editor" class="qasm-editor mono" spellcheck="false" autocomplete="off" aria-label="QASM source"></textarea>
+          <div class="button-row">
+            <button id="btn-load-qasm" class="btn small" type="button">Load into composer</button>
+            <button id="btn-format-qasm" class="btn small ghost" type="button">Format</button>
+            <button id="btn-copy-qasm" class="btn small ghost" type="button">Copy</button>
+          </div>
+          <p class="muted tiny">The parser accepts qreg/creg, standard gates, measure, reset and barrier with bounded expressions.</p>
+        </div>
+
+        <div class="tab-body" id="tab-noise">
+          <div class="section-head"><h2>Noise model</h2><span class="mini-chip">Kraus</span></div>
+          <p class="muted small">Each enabled channel is sampled as a quantum trajectory after gates touching the qubit. Trace preservation is checked independently.</p>
+          <div id="noise-rows" class="noise-rows"></div>
+          <div class="noise-total">
+            <span>channels enabled</span><strong id="noise-enabled" class="mono">0</strong>
+          </div>
+          <div class="noise-note">
+            <span class="dot"></span> probabilities are per-qubit, per-gate
+          </div>
+        </div>
+
+        <div class="tab-body" id="tab-diagnostics">
+          <div class="section-head"><h2>Soundness checks</h2><span id="check-chip" class="mini-chip">not run</span></div>
+          <div class="diag-grid">
+            <div class="diag-card"><span>unitarity error</span><strong id="diag-unitarity" class="mono">—</strong></div>
+            <div class="diag-card"><span>state norm</span><strong id="diag-norm" class="mono">—</strong></div>
+            <div class="diag-card"><span>trace hash</span><strong id="diag-hash" class="mono">—</strong></div>
+            <div class="diag-card"><span>elapsed</span><strong id="diag-elapsed" class="mono">—</strong></div>
+            <div class="diag-card"><span>shots</span><strong id="diag-shots" class="mono">—</strong></div>
+            <div class="diag-card"><span>noise events</span><strong id="diag-noise" class="mono">—</strong></div>
+          </div>
+          <div class="section-head"><h2>Optimizer</h2></div>
+          <div id="opt-report" class="opt-report"><p class="empty-note">Run Optimize to see rewrite statistics and an independent equivalence check.</p></div>
+          <div class="section-head"><h2>Limits</h2></div>
+          <ul class="limits-list">
+            <li><span>statevector</span><code>2^20 amplitudes max</code></li>
+            <li><span>trace</span><code>512 steps · amplitudes ≤ 10 qubits</code></li>
+            <li><span>requests</span><code>1 MiB body · 1,024 noise events</code></li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Qubit <span id="version-label" class="mono">0.1.0</span></span>
+      <span class="footer-sep">·</span>
+      <span>local only · standard library Rust · no external assets</span>
+      <span class="footer-spacer"></span>
+      <span id="footer-status" class="mono">booting</span>
+    </footer>
+  </div>
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+</body>
+</html>

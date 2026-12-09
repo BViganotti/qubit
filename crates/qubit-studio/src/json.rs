@@ -453,10 +453,14 @@ impl Json {
         Self::String(value.into())
     }
 
-    /// Constructs an array from an iterator.
+    /// Constructs an array from an iterator of JSON-convertible values.
     #[must_use]
-    pub fn array(values: impl IntoIterator<Item = Self>) -> Self {
-        Self::Array(values.into_iter().collect())
+    pub fn array<I, T>(values: I) -> Self
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<Self>,
+    {
+        Self::Array(values.into_iter().map(Into::into).collect())
     }
 
     /// Constructs an empty object.
@@ -608,6 +612,30 @@ impl From<u64> for Json {
 
 impl From<u32> for Json {
     fn from(value: u32) -> Self {
+        Self::Number(f64::from(value))
+    }
+}
+
+impl From<i32> for Json {
+    fn from(value: i32) -> Self {
+        Self::Number(f64::from(value))
+    }
+}
+
+impl From<i64> for Json {
+    fn from(value: i64) -> Self {
+        Self::Number(value as f64)
+    }
+}
+
+impl From<u16> for Json {
+    fn from(value: u16) -> Self {
+        Self::Number(f64::from(value))
+    }
+}
+
+impl From<u8> for Json {
+    fn from(value: u8) -> Self {
         Self::Number(f64::from(value))
     }
 }
