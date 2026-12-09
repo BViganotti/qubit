@@ -3,3 +3,5 @@
 //! Implementation is added incrementally in milestone P5.
 
 #![forbid(unsafe_code)]
+
+pub mod json;
