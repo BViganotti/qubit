@@ -274,3 +274,22 @@ fn json_numbers_roundtrip_f64_bits() {
         tested += 1;
     }
 }
+
+#[test]
+fn qasm_expression_precedence_matches_arithmetic() {
+    use qubit_core::CircuitOp;
+    use qubit_qasm::parse;
+
+    let source = "OPENQASM 2.0; qreg q[1]; rx(1 + 2*3^2/6) q[0];";
+    let circuit = parse(source).unwrap();
+    match &circuit.ops()[0] {
+        CircuitOp::Gate(gate) => assert!((gate.params[0] - 4.0).abs() <= 1e-12),
+        _ => panic!("expected gate"),
+    }
+    let source = "OPENQASM 2.0; qreg q[1]; rx(-(2^3) + sin(pi/2)) q[0];";
+    let circuit = parse(source).unwrap();
+    match &circuit.ops()[0] {
+        CircuitOp::Gate(gate) => assert!((gate.params[0] + 7.0).abs() <= 1e-12),
+        _ => panic!("expected gate"),
+    }
+}
