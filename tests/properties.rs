@@ -87,3 +87,24 @@ fn marginals_match_reduced_density_diagonals() {
         }
     }
 }
+
+#[test]
+fn entanglement_entropy_of_bell_and_product_states() {
+    use qubit_core::{Circuit, GateKind, SimulationOptions, simulate};
+    use qubit_noise::DensityMatrix;
+
+    let mut bell = Circuit::new(2, 0).unwrap();
+    bell.add_gate(GateKind::H, vec![0], vec![]).unwrap();
+    bell.add_gate(GateKind::Cx, vec![0, 1], vec![]).unwrap();
+    let state = simulate(&bell, &SimulationOptions::default())
+        .unwrap()
+        .final_state;
+    let rho = DensityMatrix::from_state(&state, 0).unwrap();
+    assert!((rho.entropy() - 1.0).abs() <= 1e-12);
+    assert!((rho.purity() - 0.5).abs() <= 1e-12);
+
+    let product = StateVector::new(2).unwrap();
+    let rho = DensityMatrix::from_state(&product, 1).unwrap();
+    assert!(rho.entropy().abs() <= 1e-12);
+    assert!((rho.purity() - 1.0).abs() <= 1e-12);
+}
