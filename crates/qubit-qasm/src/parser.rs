@@ -621,6 +621,19 @@ mod tests {
     }
 
     #[test]
+    fn scientific_parameters_keep_their_value() {
+        let circuit = parse("OPENQASM 2.0; qreg q[1]; rx(1.5e-3) q[0]; ry(.25) q[0];").unwrap();
+        match &circuit.ops()[0] {
+            CircuitOp::Gate(gate) => assert_eq!(gate.params[0], 0.0015),
+            _ => panic!("expected gate"),
+        }
+        match &circuit.ops()[1] {
+            CircuitOp::Gate(gate) => assert_eq!(gate.params[0], 0.25),
+            _ => panic!("expected gate"),
+        }
+    }
+
+    #[test]
     fn comments_are_ignored() {
         let source = "// top\nOPENQASM 2.0; /* header */ qreg q[1];\n h q[0]; // gate\n";
         let circuit = parse(source).unwrap();
