@@ -725,6 +725,28 @@ mod tests {
     }
 
     #[test]
+    fn multiple_events_on_one_operation_keep_insertion_order() {
+        let mut circuit = Circuit::new(2, 0).unwrap();
+        circuit.add_gate(GateKind::H, vec![0], vec![]).unwrap();
+        circuit.add_gate(GateKind::Cx, vec![0, 1], vec![]).unwrap();
+        let mut schedule = NoiseSchedule::new();
+        for qubit in [1, 0] {
+            schedule
+                .add(NoiseEvent {
+                    after_op: 1,
+                    qubit,
+                    channel: Channel::new(ChannelKind::PhaseFlip, 0.0).unwrap(),
+                })
+                .unwrap();
+        }
+        let result = simulate_noisy(&circuit, &schedule, &SimulationOptions::default()).unwrap();
+        assert_eq!(result.noise.len(), 2);
+        assert_eq!(result.noise[0].qubit, 1);
+        assert_eq!(result.noise[1].qubit, 0);
+        assert_eq!(result.noise[0].branch, 0);
+    }
+
+    #[test]
     fn noisy_simulation_applies_after_gate() {
         let mut circuit = Circuit::new(1, 0).unwrap();
         circuit.add_gate(GateKind::X, vec![0], vec![]).unwrap();
