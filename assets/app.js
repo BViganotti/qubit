@@ -1520,6 +1520,20 @@
     toast("QASM downloaded", "ok");
   }
 
+  async function copyTraceHash() {
+    const hash = $("#diag-hash").textContent;
+    if (!hash || hash === "—") {
+      toast("Run the circuit first");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(hash);
+      toast("Trace hash copied", "ok");
+    } catch {
+      toast(hash, "ok");
+    }
+  }
+
   async function copyQasm() {
     const editor = $("#qasm-editor");
     try {
@@ -1659,6 +1673,7 @@
     $("#btn-format-qasm").addEventListener("click", formatQasm);
     $("#btn-copy-qasm").addEventListener("click", copyQasm);
     $("#btn-download-qasm").addEventListener("click", downloadQasm);
+    $("#btn-copy-hash").addEventListener("click", copyTraceHash);
     $("#example-select").addEventListener("change", (event) => {
       loadExample(event.target.value, true);
     });
