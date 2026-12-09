@@ -180,6 +180,7 @@ fn concurrent_requests_are_handled() {
     let token = TOKEN.to_owned();
     let mut threads = Vec::new();
     for _ in 0..8 {
+        let token = token.clone();
         threads.push(std::thread::spawn(move || {
             let mut stream = TcpStream::connect(addr).unwrap();
             stream
