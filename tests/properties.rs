@@ -185,3 +185,31 @@ fn random_parameter_inverses_multiply_to_identity() {
         assert!(product.identity_error() <= 1e-9, "case {case}");
     }
 }
+
+#[test]
+fn qasm_parameter_formatting_is_bit_exact() {
+    use qubit_core::{Circuit, Gate, GateKind, Rng};
+    use qubit_qasm::{parse, write};
+
+    let mut rng = Rng::new(0xF64);
+    let mut tested = 0;
+    while tested < 100 {
+        let value = f64::from_bits(rng.next_u64());
+        if !value.is_finite() || value == 0.0 {
+            continue;
+        }
+        let mut circuit = Circuit::new(1, 0).unwrap();
+        circuit
+            .add_op(qubit_core::CircuitOp::Gate(
+                Gate::rotation(GateKind::Ry, 0, value).unwrap(),
+            ))
+            .unwrap();
+        let parsed = parse(&write(&circuit)).unwrap();
+        let actual = match &parsed.ops()[0] {
+            qubit_core::CircuitOp::Gate(gate) => gate.params[0],
+            _ => panic!("expected gate"),
+        };
+        assert_eq!(actual.to_bits(), value.to_bits(), "value={value:e}");
+        tested += 1;
+    }
+}
