@@ -50,7 +50,6 @@ fn exact_density_evolution_preserves_trace_and_positivity() {
             let channel = Channel::new(kind, 0.1 + (case as f64 % 9.0) / 10.0).unwrap();
             let out = apply_channel_to_density(&rho, channel).unwrap();
             assert!(out.is_valid(1e-8), "case {case} {kind:?} invalid");
-            assert!((out.purity() - out.purity()).abs() < 1e-15);
             assert!((0.0..=1.0 + 1e-9).contains(&out.purity()));
             assert!(out.entropy().is_finite());
             assert!(out.bloch_vector().iter().all(|x| x.is_finite()));
