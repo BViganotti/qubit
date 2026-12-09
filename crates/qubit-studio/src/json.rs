@@ -814,6 +814,16 @@ mod tests {
     }
 
     #[test]
+    fn pretty_and_compact_forms_parse_identically() {
+        let value = Json::object()
+            .with("array", Json::array([Json::from(1u32), Json::Null]))
+            .with("text", "a\nb")
+            .with("nested", Json::object().with("ok", true));
+        assert_eq!(parse(&value.to_string()).unwrap(), value);
+        assert_eq!(parse(&value.to_pretty()).unwrap(), value);
+    }
+
+    #[test]
     fn display_uses_compact_form() {
         assert_eq!(format!("{}", Json::from("x")), "\"x\"");
     }
