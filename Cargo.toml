@@ -9,6 +9,16 @@ members = [
     "fuzz",
     "bench",
 ]
+default-members = [
+    ".",
+    "crates/qubit-core",
+    "crates/qubit-noise",
+    "crates/qubit-qasm",
+    "crates/qubit-opt",
+    "crates/qubit-studio",
+    "fuzz",
+    "bench",
+]
 
 [package]
 name = "qubit-conformance"
