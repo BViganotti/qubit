@@ -27,18 +27,18 @@ Command: `cargo run --release -p qubit-bench`
 
 | Benchmark | Iterations | Elapsed | ns/op |
 |---|---:|---:|---:|
-| complex multiply chain (100 ops) | 2,000,000 | 401.5 ms | 200.8 |
-| H on 10 qubits | 100 | 0.45 ms | 4,470 |
-| H on 14 qubits | 100 | 7.33 ms | 73,270 |
-| H on 18 qubits | 20 | 23.49 ms | 1,174,658 |
-| simulate 10 qubits, 100 ops | 20 | 9.97 ms | 498,631 |
-| run 1,024 Bell shots | 3 | 1.29 ms | 430,611 |
-| parse QASM 10q/100 ops | 200 | 4.54 ms | 22,719 |
-| write QASM 10q/100 ops | 500 | 2.10 ms | 4,204 |
-| noisy trajectory 10q | 100 | 11.66 ms | 116,620 |
-| optimize 6q/200 ops + equivalence | 100 | 741.5 ms | 7,414,810 |
-| parse studio request JSON | 20,000 | 9.60 ms | 480.2 |
-| sample basis, 8 qubits | 200,000 | 16.43 ms | 82.1 |
+| complex multiply chain (100 ops) | 2,000,000 | 391.2 ms | 195.6 |
+| H on 10 qubits | 100 | 0.39 ms | 3,924 |
+| H on 14 qubits | 100 | 7.03 ms | 70,257 |
+| H on 18 qubits | 20 | 20.71 ms | 1,035,592 |
+| simulate 10 qubits, 100 ops | 20 | 9.90 ms | 494,761 |
+| run 1,024 Bell shots | 3 | 1.26 ms | 420,292 |
+| parse QASM 10q/100 ops | 200 | 4.39 ms | 21,937 |
+| write QASM 10q/100 ops | 500 | 2.08 ms | 4,158 |
+| noisy trajectory 10q | 100 | 11.88 ms | 118,814 |
+| optimize 6q/200 ops + equivalence | 100 | 751.1 ms | 7,511,368 |
+| parse studio request JSON | 20,000 | 19.25 ms | 962.5 |
+| sample basis, 8 qubits | 200,000 | 29.46 ms | 147.3 |
 
 ## Reading the numbers
 
