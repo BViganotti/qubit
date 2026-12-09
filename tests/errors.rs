@@ -140,3 +140,41 @@ fn http_errors_map_to_typed_failures_and_statuses() {
         Err(HttpError::TooLarge(_))
     ));
 }
+
+#[test]
+fn studio_api_errors_have_status_and_kind() {
+    use qubit_studio::api::{self, ApiState};
+    use qubit_studio::http::{Method, Query, Request};
+    use qubit_studio::json::parse;
+    use std::sync::Arc;
+
+    let state = Arc::new(ApiState::new());
+    let request = Request {
+        method: Method::Post,
+        path: "/api/simulate".to_owned(),
+        query: Query::default(),
+        headers: Vec::new(),
+        body: br#"{"qasm":"OPENQASM 2.0; qreg q[1]; h q[9];"}"#.to_vec(),
+    };
+    let response = api::handle(&request, &state);
+    assert_eq!(response.status, 400);
+    let payload = parse(&String::from_utf8(response.body).unwrap()).unwrap();
+    assert_eq!(payload.get("ok"), Some(&qubit_studio::json::Json::Bool(false)));
+    assert_eq!(payload.get("kind").and_then(qubit_studio::json::Json::as_str), Some("qasm"));
+
+    let wrong_method = Request {
+        method: Method::Get,
+        path: "/api/simulate".to_owned(),
+        query: Query::default(),
+        headers: Vec::new(),
+        body: Vec::new(),
+    };
+    assert_eq!(api::handle(&wrong_method, &state).status, 405);
+    assert_eq!(api::handle(&Request {
+        method: Method::Get,
+        path: "/nope".to_owned(),
+        query: Query::default(),
+        headers: Vec::new(),
+        body: Vec::new(),
+    }, &state).status, 404);
+}
