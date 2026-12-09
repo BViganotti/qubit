@@ -34,3 +34,35 @@ fn tensor_product_matches_kronecker_reference() {
     }
     assert!((combined.norm() - 1.0).abs() <= 1e-12);
 }
+
+#[test]
+fn unitary_circuits_preserve_inner_products() {
+    use common::random_circuit;
+    use qubit_core::{Rng, StateVector};
+
+    let mut rng = Rng::new(0x71E5);
+    let circuit = random_circuit(&mut rng, 3, 14);
+    let mut a = StateVector::from_basis(3, 1).unwrap();
+    let mut b = StateVector::from_basis(3, 0).unwrap();
+    let b_circuit = random_circuit(&mut rng, 3, 6);
+    for op in b_circuit.ops() {
+        if let qubit_core::CircuitOp::Gate(gate) = op {
+            gate.apply(&mut b).unwrap();
+        }
+    }
+    let mut before = Complex::ZERO;
+    for i in 0..a.len() {
+        before += a.amplitude(i).unwrap().conj() * b.amplitude(i).unwrap();
+    }
+    for op in circuit.ops() {
+        if let qubit_core::CircuitOp::Gate(gate) = op {
+            gate.apply(&mut a).unwrap();
+            gate.apply(&mut b).unwrap();
+        }
+    }
+    let mut after = Complex::ZERO;
+    for i in 0..a.len() {
+        after += a.amplitude(i).unwrap().conj() * b.amplitude(i).unwrap();
+    }
+    assert!((after - before).abs() <= 1e-11, "before={before:?} after={after:?}");
+}
