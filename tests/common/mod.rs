@@ -303,7 +303,12 @@ pub fn random_circuit(rng: &mut Rng, num_qubits: usize, gate_count: usize) -> Ci
     ];
     let mut circuit = Circuit::new(num_qubits, 0).expect("valid circuit");
     for _ in 0..gate_count {
-        let kind = kinds[rng.next_below(kinds.len() as u64) as usize];
+        let viable: Vec<GateKind> = kinds
+            .iter()
+            .copied()
+            .filter(|kind| kind.arity() <= num_qubits)
+            .collect();
+        let kind = viable[rng.next_below(viable.len() as u64) as usize];
         let arity = kind.arity();
         let mut available: Vec<usize> = (0..num_qubits).collect();
         let mut qubits = Vec::with_capacity(arity);
@@ -330,7 +335,7 @@ pub fn random_measured_circuit(
 ) -> Circuit {
     let mut circuit = Circuit::new(num_qubits, num_qubits).expect("valid circuit");
     for _ in 0..gate_count {
-        let kind = [
+        let viable: Vec<GateKind> = [
             GateKind::H,
             GateKind::X,
             GateKind::Y,
@@ -343,7 +348,11 @@ pub fn random_measured_circuit(
             GateKind::Cx,
             GateKind::Cz,
             GateKind::Swap,
-        ][rng.next_below(12) as usize];
+        ]
+        .into_iter()
+        .filter(|kind| kind.arity() <= num_qubits)
+        .collect();
+        let kind = viable[rng.next_below(viable.len() as u64) as usize];
         let arity = kind.arity();
         let mut available: Vec<usize> = (0..num_qubits).collect();
         let mut qubits = Vec::with_capacity(arity);
