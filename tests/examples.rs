@@ -20,6 +20,7 @@ const EXAMPLES: &[(&str, &str)] = &[
     ("x_basis", include_str!("../examples/x_basis.qasm")),
     ("half_adder", include_str!("../examples/half_adder.qasm")),
     ("deutsch_jozsa", include_str!("../examples/deutsch_jozsa.qasm")),
+    ("ghz5", include_str!("../examples/ghz5.qasm")),
 ];
 
 #[test]
