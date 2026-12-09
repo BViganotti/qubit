@@ -93,6 +93,25 @@ mod tests {
     }
 
     #[test]
+    fn crossing_count_is_reported_for_cancellation() {
+        let c = Circuit::from_ops(
+            3,
+            0,
+            vec![
+                gate(GateKind::X, vec![0]),
+                gate(GateKind::H, vec![1]),
+                gate(GateKind::Y, vec![2]),
+                gate(GateKind::X, vec![0]),
+            ],
+        )
+        .unwrap();
+        let (out, stats) = commute(&c).unwrap();
+        assert_eq!(stats.removed, 2);
+        assert_eq!(stats.crossed, 2);
+        assert_eq!(out.len(), 2);
+    }
+
+    #[test]
     fn does_not_cross_overlapping_gate() {
         let c = Circuit::from_ops(
             2,
