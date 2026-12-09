@@ -19,6 +19,7 @@ const EXAMPLES: &[(&str, &str)] = &[
     ("superposition_4q", include_str!("../examples/superposition_4q.qasm")),
     ("x_basis", include_str!("../examples/x_basis.qasm")),
     ("half_adder", include_str!("../examples/half_adder.qasm")),
+    ("deutsch_jozsa", include_str!("../examples/deutsch_jozsa.qasm")),
 ];
 
 #[test]
@@ -50,6 +51,7 @@ fn deterministic_algorithm_examples_produce_expected_keys() {
         ("bernstein_vazirani", 5, "101"),
         ("x_basis", 1, "1"),
         ("half_adder", 2, "10"),
+        ("deutsch_jozsa", 3, "11"),
     ];
     for (name, expected, _bits) in cases {
         let source = EXAMPLES
