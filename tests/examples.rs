@@ -21,6 +21,7 @@ const EXAMPLES: &[(&str, &str)] = &[
     ("half_adder", include_str!("../examples/half_adder.qasm")),
     ("deutsch_jozsa", include_str!("../examples/deutsch_jozsa.qasm")),
     ("ghz5", include_str!("../examples/ghz5.qasm")),
+    ("reset_demo", include_str!("../examples/reset_demo.qasm")),
 ];
 
 #[test]
@@ -53,6 +54,7 @@ fn deterministic_algorithm_examples_produce_expected_keys() {
         ("x_basis", 1, "1"),
         ("half_adder", 2, "10"),
         ("deutsch_jozsa", 3, "11"),
+        ("reset_demo", 0, "0"),
     ];
     for (name, expected, _bits) in cases {
         let source = EXAMPLES
