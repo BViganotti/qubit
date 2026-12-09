@@ -139,6 +139,7 @@ See [LIMITATIONS.md](LIMITATIONS.md) for details and fallbacks.
 - [Testing and fuzzing](docs/TESTING.md)
 - [Benchmarks](docs/BENCHMARKS.md)
 - [Design notes](docs/DESIGN_NOTES.md)
+- [Coverage report](docs/COVERAGE.md)
 - [Reproducibility](docs/REPRODUCIBILITY.md)
 - [Glossary](docs/GLOSSARY.md)
 - [Contributing](CONTRIBUTING.md)
