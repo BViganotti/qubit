@@ -1066,6 +1066,30 @@ mod tests {
     }
 
     #[test]
+    fn wide_state_probabilities_are_truncated_and_amplitudes_omitted() {
+        let state = state();
+        let request = post(
+            "/api/simulate",
+            Json::object()
+                .with("qasm", "OPENQASM 2.0; qreg q[12]; h q[0];")
+                .with("shots", 4),
+        );
+        let payload = body(handle(&request, &state));
+        assert!(payload.get("amplitudes").is_none());
+        assert_eq!(
+            payload
+                .get("stats")
+                .and_then(|s| s.get("probabilities_truncated"))
+                .and_then(Json::as_bool),
+            Some(true)
+        );
+        assert_eq!(
+            payload.get("probabilities").and_then(Json::as_array).map(<[Json]>::len),
+            Some(32)
+        );
+    }
+
+    #[test]
     fn work_budget_rejects_huge_request() {
         let state = state();
         let request = post(
