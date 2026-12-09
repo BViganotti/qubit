@@ -59,3 +59,28 @@ fn qasm_errors_expose_positions_and_families() {
         );
     }
 }
+
+#[test]
+fn noise_errors_are_rejected_at_construction_and_validation() {
+    use qubit_core::Rng;
+    use qubit_noise::{Channel, ChannelKind, NoiseEvent, NoiseSchedule, apply_channel};
+
+    for probability in [-0.01, 1.01, f64::NAN, f64::INFINITY] {
+        assert!(Channel::new(ChannelKind::BitFlip, probability).is_err());
+    }
+    assert!(Channel::parse("does_not_exist", 0.1).is_err());
+    let mut state = StateVector::new(1).unwrap();
+    let mut rng = Rng::new(1);
+    let channel = Channel::new(ChannelKind::BitFlip, 0.1).unwrap();
+    assert!(apply_channel(&mut state, 4, channel, &mut rng).is_err());
+    let mut schedule = NoiseSchedule::new();
+    schedule
+        .add(NoiseEvent {
+            after_op: 3,
+            qubit: 0,
+            channel,
+        })
+        .unwrap();
+    let circuit = Circuit::new(1, 0).unwrap();
+    assert!(schedule.validate(&circuit).is_err());
+}
