@@ -213,3 +213,20 @@ fn qasm_parameter_formatting_is_bit_exact() {
         tested += 1;
     }
 }
+
+#[test]
+fn uniform_three_qubit_histogram_approaches_three_bits_entropy() {
+    use qubit_core::{Circuit, GateKind, run_shots};
+
+    let mut circuit = Circuit::new(3, 3).unwrap();
+    for qubit in 0..3 {
+        circuit.add_gate(GateKind::H, vec![qubit], vec![]).unwrap();
+        circuit.add_measure(qubit, qubit).unwrap();
+    }
+    let result = run_shots(&circuit, 5000, 31).unwrap();
+    assert_eq!(result.histogram.distinct(), 8);
+    let entropy = result.histogram.entropy();
+    assert!((entropy - 3.0).abs() <= 0.08, "entropy={entropy}");
+    let (_, count) = result.histogram.most_common().unwrap();
+    assert!(count < 900);
+}
