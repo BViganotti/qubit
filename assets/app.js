@@ -1506,6 +1506,20 @@
     }
   }
 
+  function downloadQasm() {
+    const text = $("#qasm-editor").value;
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "qubit-circuit.qasm";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast("QASM downloaded", "ok");
+  }
+
   async function copyQasm() {
     const editor = $("#qasm-editor");
     try {
@@ -1644,6 +1658,7 @@
     });
     $("#btn-format-qasm").addEventListener("click", formatQasm);
     $("#btn-copy-qasm").addEventListener("click", copyQasm);
+    $("#btn-download-qasm").addEventListener("click", downloadQasm);
     $("#example-select").addEventListener("change", (event) => {
       loadExample(event.target.value, true);
     });
