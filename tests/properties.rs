@@ -108,3 +108,32 @@ fn entanglement_entropy_of_bell_and_product_states() {
     assert!(rho.entropy().abs() <= 1e-12);
     assert!((rho.purity() - 1.0).abs() <= 1e-12);
 }
+
+#[test]
+fn trace_step_hashes_advance_and_snapshots_stay_normalized() {
+    use qubit_core::{Circuit, GateKind, SimulationOptions, simulate};
+    use std::collections::HashSet;
+
+    let mut circuit = Circuit::new(2, 1).unwrap();
+    circuit.add_gate(GateKind::H, vec![0], vec![]).unwrap();
+    circuit.add_gate(GateKind::Cx, vec![0, 1], vec![]).unwrap();
+    circuit.add_gate(GateKind::Rz, vec![1], vec![0.3]).unwrap();
+    circuit.add_measure(1, 0).unwrap();
+    let simulation = simulate(
+        &circuit,
+        &SimulationOptions {
+            seed: 88,
+            record_steps: true,
+            ..SimulationOptions::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(simulation.steps.len(), 4);
+    let mut hashes = HashSet::new();
+    for step in &simulation.steps {
+        assert!((step.norm - 1.0).abs() <= 1e-12);
+        assert!(hashes.insert(step.hash.value()) || step.index == 0);
+    }
+    assert!(hashes.len() >= 3);
+    assert!(!hashes.contains(&simulation.trace_hash.value()));
+}
