@@ -7,3 +7,6 @@
 node_modules/
 .qubit-session.json
 *.log
+
+tests/playwright/test-results/
+tests/playwright/playwright-report/
