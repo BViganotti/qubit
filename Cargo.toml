@@ -10,6 +10,27 @@ members = [
     "bench",
 ]
 
+[package]
+name = "qubit-conformance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+description = "Cross-crate conformance, acceptance and malformed-input tests for Qubit"
+
+[lib]
+path = "src/lib.rs"
+
+[dev-dependencies]
+qubit-core = { path = "crates/qubit-core" }
+qubit-noise = { path = "crates/qubit-noise" }
+qubit-qasm = { path = "crates/qubit-qasm" }
+qubit-opt = { path = "crates/qubit-opt" }
+qubit-studio = { path = "crates/qubit-studio" }
+
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
