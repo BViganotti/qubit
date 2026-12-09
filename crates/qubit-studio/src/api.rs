@@ -1066,6 +1066,28 @@ mod tests {
     }
 
     #[test]
+    fn expanded_noise_events_hit_the_schedule_cap() {
+        let state = state();
+        let mut qasm = String::from("OPENQASM 2.0; qreg q[8];\n");
+        for _ in 0..400 {
+            qasm.push_str("ccx q[0], q[1], q[2];\n");
+        }
+        let request = post(
+            "/api/simulate",
+            Json::object()
+                .with("qasm", qasm)
+                .with("shots", 1)
+                .with("noise", Json::array([Json::object()
+                    .with("channel", "bit_flip")
+                    .with("probability", 0.01)])),
+        );
+        let response = handle(&request, &state);
+        assert_eq!(response.status, 400);
+        let payload = body(response);
+        assert_eq!(payload.get("kind").and_then(Json::as_str), Some("noise"));
+    }
+
+    #[test]
     fn wide_state_probabilities_are_truncated_and_amplitudes_omitted() {
         let state = state();
         let request = post(
