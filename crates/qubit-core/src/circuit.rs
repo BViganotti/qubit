@@ -867,6 +867,32 @@ mod tests {
         }
     }
 
+    struct FailingHook;
+
+    impl SimulationHook for FailingHook {
+        fn after_operation(
+            &mut self,
+            _state: &mut StateVector,
+            _op_index: usize,
+            _rng: &mut Rng,
+        ) -> CoreResult<Option<HookEvent>> {
+            Err(CoreError::Limit("synthetic hook failure"))
+        }
+    }
+
+    #[test]
+    fn hook_errors_propagate() {
+        let mut circuit = Circuit::new(1, 0).unwrap();
+        circuit.add_gate(GateKind::H, vec![0], vec![]).unwrap();
+        let error = simulate_with_hook(
+            &circuit,
+            &SimulationOptions::default(),
+            &mut FailingHook,
+        )
+        .unwrap_err();
+        assert!(matches!(error, CoreError::Limit(_)));
+    }
+
     #[test]
     fn hooks_run_after_operations_and_are_visible() {
         let mut c = Circuit::new(1, 0).unwrap();
