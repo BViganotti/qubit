@@ -80,7 +80,9 @@ fn local_reference_gate_matrices_are_unitary() {
         (GateKind::U3, &[0.9, 0.3, -0.2]),
         (GateKind::Cx, &[]),
         (GateKind::Cz, &[]),
+        (GateKind::Cy, &[]),
         (GateKind::Swap, &[]),
+        (GateKind::Cswap, &[]),
         (GateKind::Ccx, &[]),
     ];
     for (kind, params) in cases {

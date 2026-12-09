@@ -113,3 +113,19 @@ fn parse_limits_still_allow_the_examples() {
         assert!(circuit.len() <= 32);
     }
 }
+
+#[test]
+fn controlled_y_and_fredkin_roundtrip() {
+    let source = "OPENQASM 2.0; qreg q[3]; creg c[3]; cy q[0], q[1]; cswap q[0], q[1], q[2]; measure q -> c;";
+    let circuit = parse(source).unwrap();
+    assert_eq!(circuit.gate_count(), 2);
+    let written = write(&circuit);
+    assert!(written.contains("cy q[0], q[1];"));
+    assert!(written.contains("cswap q[0], q[1], q[2];"));
+    let reparsed = parse(&written).unwrap();
+    assert_eq!(reparsed, circuit);
+    let simulation = simulate(&circuit, &SimulationOptions::default()).unwrap();
+    assert!(simulation.is_normalized());
+    let reference = common::reference_unitary(&circuit);
+    assert!(reference.is_none(), "measured circuits are not unitary-unit-testable");
+}

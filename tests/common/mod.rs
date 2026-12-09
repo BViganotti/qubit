@@ -184,11 +184,30 @@ pub fn reference_gate_matrix(kind: GateKind, params: &[f64]) -> RefMatrix {
             m.set(2, 2, Complex::ONE);
             m.set(3, 3, c(-1.0, 0.0));
         }
+        GateKind::Cy => {
+            m.set(0, 0, Complex::ONE);
+            m.set(2, 2, Complex::ONE);
+            m.set(3, 1, c(0.0, 1.0));
+            m.set(1, 3, c(0.0, -1.0));
+        }
         GateKind::Swap => {
             m.set(0, 0, Complex::ONE);
             m.set(1, 2, Complex::ONE);
             m.set(2, 1, Complex::ONE);
             m.set(3, 3, Complex::ONE);
+        }
+        GateKind::Cswap => {
+            for i in 0..8 {
+                m.set(i, i, Complex::ONE);
+            }
+            m.set(1, 1, Complex::ZERO);
+            m.set(3, 3, Complex::ZERO);
+            m.set(5, 5, Complex::ZERO);
+            m.set(7, 7, Complex::ZERO);
+            m.set(3, 1, Complex::ONE);
+            m.set(1, 3, Complex::ONE);
+            m.set(7, 5, Complex::ONE);
+            m.set(5, 7, Complex::ONE);
         }
         GateKind::Ccx => {
             for i in 0..8 {
@@ -299,7 +318,9 @@ pub fn random_circuit(rng: &mut Rng, num_qubits: usize, gate_count: usize) -> Ci
         GateKind::U3,
         GateKind::Cx,
         GateKind::Cz,
+        GateKind::Cy,
         GateKind::Swap,
+        GateKind::Cswap,
     ];
     let mut circuit = Circuit::new(num_qubits, 0).expect("valid circuit");
     for _ in 0..gate_count {
