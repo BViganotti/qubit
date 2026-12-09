@@ -19,8 +19,10 @@
     rz: { label: "Rz", arity: 1, cls: "r", param: true },
     u1: { label: "P", arity: 1, cls: "r", param: true },
     cx: { label: "CX", arity: 2, cls: "cx" },
+    cy: { label: "CY", arity: 2, cls: "cx" },
     cz: { label: "CZ", arity: 2, cls: "cz" },
     swap: { label: "SW", arity: 2, cls: "swap" },
+    cswap: { label: "CSW", arity: 3, cls: "ccx" },
     ccx: { label: "CCX", arity: 3, cls: "ccx" },
     measure: { label: "M", arity: 1, cls: "m", classical: true },
     barrier: { label: "BAR", arity: 1, cls: "barrier", global: true },
@@ -700,6 +702,16 @@
         );
         continue;
       }
+      if (op.type === "gate" && op.kind === "cy") {
+        const control = op.qubits[0];
+        const target = op.qubits[1];
+        const y1 = top + control * rowHeight;
+        const y2 = top + target * rowHeight;
+        parts.push(
+          `<g class="gate-hit gate-cx" data-op="${index}"><line class="ctrl-line" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><circle class="ctrl-dot" cx="${x}" cy="${y1}" r="4"/><rect class="gate-box" x="${x - 15}" y="${y2 - 12}" width="30" height="24" rx="4"/><text class="gate-text" x="${x}" y="${y2 + 1}">Y</text><title>${escapeHtml(opTitle(op))}</title></g>`
+        );
+        continue;
+      }
       if (op.type === "gate" && op.kind === "cz") {
         const control = op.qubits[0];
         const target = op.qubits[1];
@@ -715,6 +727,16 @@
         const y2 = top + op.qubits[1] * rowHeight;
         parts.push(
           `<g class="gate-hit gate-swap" data-op="${index}"><line class="ctrl-line" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><text class="gate-text" x="${x}" y="${y1}" style="fill:#67e8f9">×</text><text class="gate-text" x="${x}" y="${y2}" style="fill:#67e8f9">×</text><title>${escapeHtml(opTitle(op))}</title></g>`
+        );
+        continue;
+      }
+      if (op.type === "gate" && op.kind === "cswap") {
+        const [control, first, second] = op.qubits;
+        const yc = top + control * rowHeight;
+        const y1 = top + first * rowHeight;
+        const y2 = top + second * rowHeight;
+        parts.push(
+          `<g class="gate-hit gate-ccx" data-op="${index}"><line class="ctrl-line" x1="${x}" y1="${Math.min(yc, y1, y2)}" x2="${x}" y2="${Math.max(yc, y1, y2)}"/><circle class="ctrl-dot" cx="${x}" cy="${yc}" r="4"/><text class="gate-text" x="${x}" y="${y1}" style="fill:#67e8f9">×</text><text class="gate-text" x="${x}" y="${y2}" style="fill:#67e8f9">×</text><title>${escapeHtml(opTitle(op))}</title></g>`
         );
         continue;
       }
