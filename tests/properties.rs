@@ -137,3 +137,24 @@ fn trace_step_hashes_advance_and_snapshots_stay_normalized() {
     assert!(hashes.len() >= 3);
     assert!(!hashes.contains(&simulation.trace_hash.value()));
 }
+
+#[test]
+fn barriers_do_not_change_probabilities_or_shot_histograms() {
+    use qubit_core::{Circuit, GateKind, SimulationOptions, run_shots, simulate};
+
+    let mut plain = Circuit::new(3, 3).unwrap();
+    plain.add_gate(GateKind::H, vec![0], vec![]).unwrap();
+    plain.add_gate(GateKind::Cx, vec![0, 1], vec![]).unwrap();
+    plain.add_gate(GateKind::Ry, vec![2], vec![0.4]).unwrap();
+    plain.add_measure(2, 2).unwrap();
+    let mut barred = plain.clone();
+    barred.add_barrier_all().unwrap();
+    let a = simulate(&plain, &SimulationOptions { seed: 5, ..Default::default() }).unwrap();
+    let b = simulate(&barred, &SimulationOptions { seed: 5, ..Default::default() }).unwrap();
+    for index in 0..8 {
+        assert!((a.final_state.probability(index).unwrap() - b.final_state.probability(index).unwrap()).abs() <= 1e-12);
+    }
+    let shots_a = run_shots(&plain, 200, 5).unwrap();
+    let shots_b = run_shots(&barred, 200, 5).unwrap();
+    assert_eq!(shots_a.histogram, shots_b.histogram);
+}
