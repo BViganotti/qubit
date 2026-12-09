@@ -21,7 +21,9 @@
 | U3 | `u3(θ,φ,λ)` | 1 | 3 | standard QASM U3 |
 | CNOT | `cx` / `cnot` | 2 | 0 | controlled X |
 | CZ | `cz` | 2 | 0 | controlled Z |
+| CY | `cy` | 2 | 0 | controlled Y |
 | SWAP | `swap` | 2 | 0 | swap two qubits |
+| Fredkin | `cswap` / `fredkin` | 3 | 0 | controlled swap |
 | Toffoli | `ccx` / `toffoli` | 3 | 0 | controlled-controlled X |
 
 The parser accepts `p` as an alias for `u1`, `cnot` for `cx` and `toffoli` for

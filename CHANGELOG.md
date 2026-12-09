@@ -11,8 +11,8 @@ First complete local Studio release.
 
 - Dependency-free complex arithmetic with explicit division edge behavior.
 - Dense statevector up to 20 qubits with little-endian basis ordering.
-- Gate catalogue: H, X, Y, Z, S, S†, T, T†, Rx, Ry, Rz, U1, U2, U3, CNOT, CZ,
-  SWAP and Toffoli.
+- Gate catalogue: H, X, Y, Z, S, S†, T, T†, Rx, Ry, Rz, U1, U2, U3, CNOT, CY, CZ,
+  SWAP, Fredkin and Toffoli.
 - Deterministic SplitMix64 measurement and reset.
 - Shot histograms with bounded counts and stable ordering.
 - Step snapshots with configurable amplitude/probability limits.

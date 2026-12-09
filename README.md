@@ -28,7 +28,7 @@ runtime and no external asset, font or CDN.
 ## What you can do
 
 - Compose circuits with a gate palette and SVG circuit diagram.
-- Run H, X, Y, Z, S, T, rotations, U2/U3, CNOT, CZ, SWAP and Toffoli.
+- Run H, X, Y, Z, S, T, rotations, U2/U3, CNOT, CY, CZ, SWAP, Fredkin and Toffoli.
 - Add measurements, resets and barriers.
 - Simulate up to 20 qubits in the core; the Studio composer caps at 8 for a
   responsive editor.
