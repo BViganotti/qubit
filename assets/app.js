@@ -1697,6 +1697,11 @@
       } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
         event.preventDefault();
         undo();
+      } else if (event.key === "?") {
+        toast("Shortcuts: Esc clears the tool · ←/→ steps the trace · Cmd/Ctrl+Z undoes · ? shows this help");
+      } else if (event.key === " ") {
+        event.preventDefault();
+        togglePlayback();
       }
     });
   }
