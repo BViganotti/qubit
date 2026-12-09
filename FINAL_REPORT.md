@@ -8,7 +8,7 @@ gate catalogue, deterministic measurement, Kraus noise trajectories, a bounded
 OpenQASM subset, a sound optimizer with independent equivalence checking, and
 an embedded loopback Studio with SSE jobs.
 
-Verification commit: `a6af105` (the report commit itself is the next commit).
+Verification commit: `1b27bfb`; report/benchmark notes follow in the final commits.
 Repository: <https://github.com/BViganotti/qubit> (public).
 
 ## Measurements
@@ -35,7 +35,7 @@ boilerplate.
 
 ### Commits
 
-- 100 commits at publication.
+- 102 commits at publication.
 - Every commit was made from a buildable/tested state; vertical slices include
   scaffold, complex math, statevector, gates, circuits, measurement, noise,
   QASM, optimizer, JSON, HTTP, server, API, UI, conformance tests, fuzzing,
