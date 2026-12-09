@@ -142,6 +142,7 @@ See [LIMITATIONS.md](LIMITATIONS.md) for details and fallbacks.
 - [Coverage report](docs/COVERAGE.md)
 - [Reproducibility](docs/REPRODUCIBILITY.md)
 - [Glossary](docs/GLOSSARY.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Acceptance evidence](docs/ACCEPTANCE.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
