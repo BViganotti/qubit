@@ -81,6 +81,8 @@
     },
     eventSource: null,
     lastHistogram: null,
+    playing: false,
+    playTimer: 0,
   };
 
   let toastTimer = 0;
@@ -1259,6 +1261,7 @@
   }
 
   function handleSimulationResult(result) {
+    stopPlayback();
     state.result = result;
     state.trace = result.steps || null;
     state.selectedStep = state.trace && state.trace.length ? state.trace.length : null;
@@ -1272,6 +1275,7 @@
 
   async function runSimulation() {
     if (state.busy) return;
+    stopPlayback();
     if (state.model.numQubits < 1) {
       toast("Add at least one qubit", "error");
       return;
@@ -1392,6 +1396,51 @@
     const step = Math.max(0, Math.min(max, Number(value) || 0));
     state.selectedStep = step;
     renderResult(state.result, step);
+  }
+
+  function stopPlayback() {
+    state.playing = false;
+    clearInterval(state.playTimer);
+    state.playTimer = 0;
+    const button = $("#btn-play");
+    if (button) {
+      button.textContent = "▶";
+      button.classList.remove("active");
+    }
+  }
+
+  function togglePlayback() {
+    const steps = state.result && state.result.steps ? state.result.steps : [];
+    if (steps.length === 0) {
+      toast("Run with capture trace to play the inspector");
+      return;
+    }
+    if (state.playing) {
+      stopPlayback();
+      return;
+    }
+    state.playing = true;
+    const button = $("#btn-play");
+    if (button) {
+      button.textContent = "❚❚";
+      button.classList.add("active");
+    }
+    if (state.selectedStep == null || state.selectedStep >= steps.length) {
+      selectStep(0);
+    }
+    state.playTimer = setInterval(() => {
+      if (!state.result || !state.result.steps) {
+        stopPlayback();
+        return;
+      }
+      const current = state.selectedStep == null ? 0 : state.selectedStep;
+      if (current >= state.result.steps.length) {
+        stopPlayback();
+        return;
+      }
+      selectStep(current + 1);
+      if (state.selectedStep >= state.result.steps.length) stopPlayback();
+    }, 500);
   }
 
   function renderOptReport(payload) {
@@ -1537,6 +1586,7 @@
       if (!state.result) return;
       selectStep((state.selectedStep == null ? 0 : state.selectedStep) + 1);
     });
+    $("#btn-play").addEventListener("click", togglePlayback);
     $("#step-range").addEventListener("input", (event) => selectStep(event.target.value));
     $("#btn-run").addEventListener("click", runSimulation);
     $("#btn-optimize").addEventListener("click", optimizeCircuit);
