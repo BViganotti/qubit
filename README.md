@@ -138,6 +138,7 @@ See [LIMITATIONS.md](LIMITATIONS.md) for details and fallbacks.
 - [HTTP API](docs/API.md)
 - [Testing and fuzzing](docs/TESTING.md)
 - [Benchmarks](docs/BENCHMARKS.md)
+- [Reproducibility](docs/REPRODUCIBILITY.md)
 - [Glossary](docs/GLOSSARY.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
