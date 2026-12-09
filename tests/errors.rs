@@ -35,3 +35,27 @@ fn circuit_and_gate_errors_are_rejected() {
         .is_err());
     assert!(state.apply_1q(0, &[qubit_core::Complex::ONE; 4]).is_ok());
 }
+
+#[test]
+fn qasm_errors_expose_positions_and_families() {
+    use qubit_qasm::parse;
+
+    let cases: &[(&str, &str)] = &[
+        ("OPENQASM 3.0; qreg q[1];", "OpenQASM"),
+        ("OPENQASM 2.0; qreg q[0];", "register"),
+        ("OPENQASM 2.0; qreg q[1]; bogus q[0];", "unknown gate"),
+        ("OPENQASM 2.0; qreg q[1]; h q[2];", "outside"),
+        ("OPENQASM 2.0; qreg q[1]; rx(1/0) q[0];", "division"),
+        ("OPENQASM 2.0; qreg q[1]; h q[0]", "expected"),
+        ("OPENQASM 2.0; qreg q[1]; \"unterminated", "unterminated"),
+        ("OPENQASM 2.0; qreg q[1]; /* open", "comment"),
+    ];
+    for (source, needle) in cases {
+        let error = parse(source).unwrap_err();
+        assert!(!error.to_string().is_empty(), "{source}");
+        assert!(
+            error.to_string().to_lowercase().contains(&needle.to_lowercase()),
+            "source={source:?} error={error}"
+        );
+    }
+}
