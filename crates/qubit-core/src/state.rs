@@ -752,6 +752,21 @@ mod tests {
     }
 
     #[test]
+    fn five_target_matrix_is_supported_and_six_is_not() {
+        let mut state = StateVector::new(5).unwrap();
+        let mut identity = vec![Complex::ZERO; 32 * 32];
+        for i in 0..32 {
+            identity[i * 32 + i] = Complex::ONE;
+        }
+        state
+            .apply_matrix(&[0, 1, 2, 3, 4], &identity)
+            .unwrap();
+        assert_eq!(state.probability(0), Some(1.0));
+        let too_wide = vec![Complex::ZERO; 64 * 64];
+        assert!(state.apply_matrix(&[0, 1, 2, 3, 4, 0], &too_wide).is_err());
+    }
+
+    #[test]
     fn active_qubits_counts_superpositions() {
         let mut s = StateVector::new(2).unwrap();
         assert_eq!(s.active_qubits(1e-9), 0);
