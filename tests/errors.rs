@@ -112,3 +112,31 @@ fn json_errors_are_precise() {
         JsonError::TooManyNodes { .. }
     ));
 }
+
+#[test]
+fn http_errors_map_to_typed_failures_and_statuses() {
+    use qubit_studio::http::{HttpError, parse_request};
+
+    assert_eq!(parse_request(b""), Err(HttpError::Incomplete));
+    assert!(matches!(
+        parse_request(b"PUT / HTTP/1.1\r\n\r\n"),
+        Err(HttpError::Unsupported(_))
+    ));
+    assert!(matches!(
+        parse_request(b"GET / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n"),
+        Err(HttpError::Unsupported(_))
+    ));
+    assert!(matches!(
+        parse_request(b"GET / HTTP/1.1\r\nBad Header: x\r\n\r\n"),
+        Err(HttpError::BadRequest(_))
+    ));
+    assert!(matches!(
+        parse_request(b"GET /%00 HTTP/1.1\r\n\r\n"),
+        Err(HttpError::BadRequest(_))
+    ));
+    let too_large = format!("GET / HTTP/1.1\r\nX-Pad: {}\r\n\r\n", "a".repeat(70_000));
+    assert!(matches!(
+        parse_request(too_large.as_bytes()),
+        Err(HttpError::TooLarge(_))
+    ));
+}
