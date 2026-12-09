@@ -35,7 +35,7 @@ boilerplate.
 
 ### Commits
 
-- 102 commits at publication.
+- 100+ commits; 102 at the metrics freeze, with final configuration/docs commits following. Git history is authoritative.
 - Every commit was made from a buildable/tested state; vertical slices include
   scaffold, complex math, statevector, gates, circuits, measurement, noise,
   QASM, optimizer, JSON, HTTP, server, API, UI, conformance tests, fuzzing,
