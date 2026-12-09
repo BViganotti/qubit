@@ -16,6 +16,7 @@ qubit-core = { path = "../crates/qubit-core" }
 qubit-noise = { path = "../crates/qubit-noise" }
 qubit-qasm = { path = "../crates/qubit-qasm" }
 qubit-opt = { path = "../crates/qubit-opt" }
+qubit-studio = { path = "../crates/qubit-studio" }
 
 [[bin]]
 name = "qubit-bench"

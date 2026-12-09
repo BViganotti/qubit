@@ -10,6 +10,7 @@ dependencies = [
  "qubit-noise",
  "qubit-opt",
  "qubit-qasm",
+ "qubit-studio",
 ]
 
 [[package]]
