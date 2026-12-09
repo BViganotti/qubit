@@ -158,3 +158,30 @@ fn barriers_do_not_change_probabilities_or_shot_histograms() {
     let shots_b = run_shots(&barred, 200, 5).unwrap();
     assert_eq!(shots_a.histogram, shots_b.histogram);
 }
+
+#[test]
+fn random_parameter_inverses_multiply_to_identity() {
+    use qubit_core::{GateKind, Rng};
+    use qubit_opt::cancel::is_inverse_pair;
+
+    let mut rng = Rng::new(0x1A2B3C);
+    let kinds = [
+        GateKind::Rx,
+        GateKind::Ry,
+        GateKind::Rz,
+        GateKind::U1,
+        GateKind::U2,
+        GateKind::U3,
+    ];
+    for case in 0..100 {
+        let kind = kinds[case % kinds.len()];
+        let params: Vec<f64> = (0..kind.param_count())
+            .map(|_| (rng.next_f64() * 4.0 - 2.0) * std::f64::consts::PI)
+            .collect();
+        let gate = qubit_core::Gate::new(kind, vec![0], params).unwrap();
+        let inverse = gate.inverse().unwrap();
+        assert!(is_inverse_pair(&gate, &inverse));
+        let product = gate.matrix().unwrap().mul(&inverse.matrix().unwrap()).unwrap();
+        assert!(product.identity_error() <= 1e-9, "case {case}");
+    }
+}
