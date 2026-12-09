@@ -561,6 +561,20 @@ mod tests {
     }
 
     #[test]
+    fn api_accepts_cookie_authentication() {
+        let server = TestServer::start();
+        let response = server.request(
+            "GET /api/health HTTP/1.1\r\nHost: x\r\nCookie: qubit_token=testtoken\r\n\r\n",
+        );
+        assert!(response.starts_with("HTTP/1.1 200 OK"));
+        assert!(response.contains("qubit-studio"));
+        let wrong = server.request(
+            "GET /api/health HTTP/1.1\r\nHost: x\r\nCookie: qubit_token=wrong\r\n\r\n",
+        );
+        assert!(wrong.starts_with("HTTP/1.1 401"));
+    }
+
+    #[test]
     fn sse_stream_reaches_done() {
         let server = TestServer::start();
         let body = r#"{"qasm":"OPENQASM 2.0; qreg q[1]; h q[0];","shots":8,"seed":1}"#;
