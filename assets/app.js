@@ -24,6 +24,7 @@
     swap: { label: "SW", arity: 2, cls: "swap" },
     cswap: { label: "CSW", arity: 3, cls: "ccx" },
     ccx: { label: "CCX", arity: 3, cls: "ccx" },
+    reset: { label: "|0", arity: 1, cls: "r", reset: true },
     measure: { label: "M", arity: 1, cls: "m", classical: true },
     barrier: { label: "BAR", arity: 1, cls: "barrier", global: true },
   };
@@ -430,6 +431,20 @@
     });
     state.result = null;
     state.trace = null;
+    renderAll();
+  }
+
+  function addReset(qubit, column) {
+    snapshot();
+    state.model.ops.push({
+      id: state.nextOpId++,
+      type: "reset",
+      qubit,
+      column: chooseColumn(column, [qubit]),
+    });
+    state.result = null;
+    state.trace = null;
+    state.selectedStep = null;
     renderAll();
   }
 
@@ -1544,6 +1559,10 @@
     }
     if (state.tool === "barrier") {
       addBarrier(column);
+      return;
+    }
+    if (state.tool === "reset") {
+      addReset(qubit, column);
       return;
     }
     if (info.arity === 1) {
