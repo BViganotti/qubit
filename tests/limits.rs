@@ -83,9 +83,9 @@ fn qasm_limits_are_enforced_without_panicking() {
 #[test]
 fn json_limits_are_enforced() {
     let deep = "[".repeat(MAX_JSON_DEPTH + 2) + &"]".repeat(MAX_JSON_DEPTH + 2);
-    assert!(parse_with_limits(&deep, MAX_JSON_DEPTH, MAX_JSON_NODES).is_err());
+    assert!(parse_json(&deep, MAX_JSON_DEPTH, MAX_JSON_NODES).is_err());
     let wide = format!("[{}]", vec!["0"; 20].join(","));
-    assert!(parse_with_limits(&wide, 8, 5).is_err());
+    assert!(parse_json(&wide, 8, 5).is_err());
     assert!(qubit_studio::json::parse(&"x".repeat(qubit_studio::json::MAX_JSON_BYTES + 1)).is_err());
 }
 
