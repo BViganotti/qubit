@@ -66,3 +66,24 @@ fn unitary_circuits_preserve_inner_products() {
     }
     assert!((after - before).abs() <= 1e-11, "before={before:?} after={after:?}");
 }
+
+#[test]
+fn marginals_match_reduced_density_diagonals() {
+    use common::random_circuit;
+    use qubit_core::{Rng, SimulationOptions, simulate};
+
+    for case in 0..20u64 {
+        let mut rng = Rng::new(0x2200 + case);
+        let circuit = random_circuit(&mut rng, 4, 12);
+        let state = simulate(&circuit, &SimulationOptions::default())
+            .unwrap()
+            .final_state;
+        for qubit in 0..4 {
+            let p1 = state.probability_one(qubit).unwrap();
+            let rho = state.reduced_density(qubit).unwrap();
+            assert!((rho[1][1].re - p1).abs() <= 1e-12, "case {case} qubit {qubit}");
+            assert!((rho[0][0].re + rho[1][1].re - 1.0).abs() <= 1e-12);
+            assert!((rho[0][1] - rho[1][0].conj()).abs() <= 1e-12);
+        }
+    }
+}
