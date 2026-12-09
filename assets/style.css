@@ -297,6 +297,10 @@ a { color: var(--accent-2); }
   padding: 2px 7px;
   vertical-align: 2px;
 }
+.mini-chip.ok { color: var(--ok); border-color: rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.07); }
+.mini-chip.bad { color: var(--danger); border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.08); }
+.opt-status.ok { color: var(--ok); }
+.opt-status.bad { color: var(--danger); }
 .qubit-control { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
 .circuit-scroll {
   position: relative;
@@ -507,6 +511,7 @@ a { color: var(--accent-2); }
 .gate-r .gate-box { fill: #fbbf24; stroke: #fde68a; }
 .gate-cx .gate-box, .gate-cz .gate-box, .gate-swap .gate-box, .gate-ccx .gate-box { fill: #67e8f9; stroke: #a5f3fc; }
 .gate-m .gate-box { fill: #94a3b8; stroke: #cbd5e1; }
+.gate-m .gate-text { fill: #e2e8f0; }
 .gate-selected .gate-box { stroke: var(--accent); stroke-width: 2.5; filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.5)); }
 .gate-hit { cursor: pointer; }
 .gate-hit:hover .gate-box { filter: brightness(1.12); }
