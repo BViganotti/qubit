@@ -84,3 +84,31 @@ fn noise_errors_are_rejected_at_construction_and_validation() {
     let circuit = Circuit::new(1, 0).unwrap();
     assert!(schedule.validate(&circuit).is_err());
 }
+
+#[test]
+fn json_errors_are_precise() {
+    use qubit_studio::json::{JsonError, parse, parse_with_limits};
+
+    let cases = [
+        ("", JsonError::UnexpectedEof),
+        ("[1,]", JsonError::Expected {
+            what: "array value after comma",
+            pos: 3,
+        }),
+        ("{\"a\":1,\"a\":2}", JsonError::DuplicateKey {
+            key: "a".to_owned(),
+            pos: 7,
+        }),
+        ("\"\\ud800\"", JsonError::InvalidUnicode { pos: 7 }),
+        ("1e", JsonError::InvalidNumber { pos: 0 }),
+        ("[1] trailing", JsonError::Trailing { pos: 4 }),
+    ];
+    for (source, expected) in cases {
+        let error = parse(source).unwrap_err();
+        assert_eq!(error, expected, "source={source:?}");
+    }
+    assert!(matches!(
+        parse_with_limits("[1,2,3]", 8, 1).unwrap_err(),
+        JsonError::TooManyNodes { .. }
+    ));
+}
