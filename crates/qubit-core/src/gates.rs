@@ -45,8 +45,12 @@ pub enum GateKind {
     Cx,
     /// Controlled Z.
     Cz,
+    /// Controlled Y.
+    Cy,
     /// Swap.
     Swap,
+    /// Controlled swap (Fredkin).
+    Cswap,
     /// Toffoli (two controls, one target).
     Ccx,
 }
@@ -73,7 +77,9 @@ impl GateKind {
             Self::U3 => "u3",
             Self::Cx => "cx",
             Self::Cz => "cz",
+            Self::Cy => "cy",
             Self::Swap => "swap",
+            Self::Cswap => "cswap",
             Self::Ccx => "ccx",
         }
     }
@@ -82,8 +88,8 @@ impl GateKind {
     #[must_use]
     pub const fn arity(self) -> usize {
         match self {
-            Self::Cx | Self::Cz | Self::Swap => 2,
-            Self::Ccx => 3,
+            Self::Cx | Self::Cz | Self::Cy | Self::Swap => 2,
+            Self::Cswap | Self::Ccx => 3,
             _ => 1,
         }
     }
@@ -120,7 +126,9 @@ impl GateKind {
             "u3" => Some(Self::U3),
             "cx" | "cnot" => Some(Self::Cx),
             "cz" => Some(Self::Cz),
+            "cy" => Some(Self::Cy),
             "swap" => Some(Self::Swap),
+            "cswap" | "fredkin" => Some(Self::Cswap),
             "ccx" | "toffoli" => Some(Self::Ccx),
             _ => None,
         }
@@ -131,7 +139,8 @@ impl GateKind {
     pub const fn is_self_inverse(self) -> bool {
         matches!(
             self,
-            Self::Id | Self::H | Self::X | Self::Y | Self::Z | Self::Cx | Self::Cz | Self::Swap | Self::Ccx
+            Self::Id | Self::H | Self::X | Self::Y | Self::Z | Self::Cx | Self::Cz
+                | Self::Cy | Self::Swap | Self::Cswap | Self::Ccx
         )
     }
 
@@ -143,7 +152,7 @@ impl GateKind {
         }
         let (kind, new_params) = match self {
             Self::Id | Self::H | Self::X | Self::Y | Self::Z | Self::Cx | Self::Cz
-            | Self::Swap | Self::Ccx => (self, Vec::new()),
+            | Self::Cy | Self::Swap | Self::Cswap | Self::Ccx => (self, Vec::new()),
             Self::S => (Self::Sdg, Vec::new()),
             Self::Sdg => (Self::S, Vec::new()),
             Self::T => (Self::Tdg, Vec::new()),
@@ -264,12 +273,42 @@ impl GateKind {
                 data[15] = Complex::real(-1.0);
                 GateMatrix::new(4, data)?
             }
+            Self::Cy => {
+                // Local bit 0 = control, bit 1 = target. Apply Y only on the
+                // control=1 block: |1,0> -> i|1,1>, |1,1> -> -i|1,0>.
+                let mut data = vec![Complex::ZERO; 16];
+                data[0] = Complex::ONE;
+                data[10] = Complex::ONE;
+                data[13] = Complex::I;
+                data[7] = Complex::imaginary(-1.0);
+                GateMatrix::new(4, data)?
+            }
             Self::Swap => {
                 let mut data = vec![Complex::ZERO; 16];
                 for i in [0usize, 6, 9, 15] {
                     data[i] = Complex::ONE;
                 }
                 GateMatrix::new(4, data)?
+            }
+            Self::Cswap => {
+                // Local bit 0 = control, bits 1/2 = swapped targets.
+                let mut data = vec![Complex::ZERO; 64];
+                for i in 0..8 {
+                    data[i * 8 + i] = Complex::ONE;
+                }
+                // Remove the four control=1 diagonal entries and replace them
+                // with the target-swap mapping.
+                data[9] = Complex::ZERO;
+                data[27] = Complex::ZERO;
+                data[45] = Complex::ZERO;
+                data[63] = Complex::ZERO;
+                // |1,0,0> <-> |1,1,0>.
+                data[3 * 8 + 1] = Complex::ONE;
+                data[1 * 8 + 3] = Complex::ONE;
+                // |1,0,1> <-> |1,1,1>.
+                data[7 * 8 + 5] = Complex::ONE;
+                data[5 * 8 + 7] = Complex::ONE;
+                GateMatrix::new(8, data)?
             }
             Self::Ccx => {
                 let mut data = vec![Complex::ZERO; 64];
@@ -583,7 +622,9 @@ mod tests {
             (GateKind::U3, &[0.4, 1.1, -2.2]),
             (GateKind::Cx, &[]),
             (GateKind::Cz, &[]),
+            (GateKind::Cy, &[]),
             (GateKind::Swap, &[]),
+            (GateKind::Cswap, &[]),
             (GateKind::Ccx, &[]),
         ];
         for (kind, params) in cases {
@@ -597,7 +638,8 @@ mod tests {
             GateKind::Id, GateKind::H, GateKind::X, GateKind::Y, GateKind::Z,
             GateKind::S, GateKind::Sdg, GateKind::T, GateKind::Tdg, GateKind::Rx,
             GateKind::Ry, GateKind::Rz, GateKind::U1, GateKind::U2, GateKind::U3,
-            GateKind::Cx, GateKind::Cz, GateKind::Swap, GateKind::Ccx,
+            GateKind::Cx, GateKind::Cz, GateKind::Cy, GateKind::Swap,
+            GateKind::Cswap, GateKind::Ccx,
         ] {
             assert_eq!(GateKind::from_name(kind.name()), Some(kind));
             assert_eq!(kind.matrix(&vec![0.25; kind.param_count()]).unwrap().side(), 1 << kind.arity());
@@ -606,6 +648,8 @@ mod tests {
             }
         }
         assert_eq!(GateKind::from_name("cnot"), Some(GateKind::Cx));
+        assert_eq!(GateKind::from_name("cy"), Some(GateKind::Cy));
+        assert_eq!(GateKind::from_name("fredkin"), Some(GateKind::Cswap));
         assert_eq!(GateKind::from_name("toffoli"), Some(GateKind::Ccx));
         assert_eq!(GateKind::from_name("p"), Some(GateKind::U1));
         assert_eq!(GateKind::from_name("bogus"), None);
@@ -677,6 +721,8 @@ mod tests {
             (GateKind::U3, &[0.4, 1.1, -2.2]),
             (GateKind::H, &[]),
             (GateKind::Cx, &[]),
+            (GateKind::Cy, &[]),
+            (GateKind::Cswap, &[]),
             (GateKind::Ccx, &[]),
         ];
         for (kind, params) in cases {
@@ -720,6 +766,30 @@ mod tests {
         s.apply_1q(1, &[Complex::ZERO, Complex::ONE, Complex::ONE, Complex::ZERO]).unwrap();
         Gate::two(GateKind::Cz, 0, 1).unwrap().apply(&mut s).unwrap();
         assert!((s.amplitude(3).unwrap() + Complex::ONE).abs() < EPS);
+    }
+
+    #[test]
+    fn controlled_y_and_fredkin_truth_tables() {
+        let cy = Gate::two(GateKind::Cy, 0, 1).unwrap();
+        for start in 0..4usize {
+            let mut state = StateVector::from_basis(2, start).unwrap();
+            cy.apply(&mut state).unwrap();
+            if start & 1 == 0 {
+                assert_eq!(state.probability(start), Some(1.0));
+            } else if start == 1 {
+                assert!((state.probability(3).unwrap() - 1.0).abs() < EPS);
+                assert!((state.amplitude(3).unwrap() - Complex::I).abs() < EPS);
+            } else {
+                assert!((state.probability(1).unwrap() - 1.0).abs() < EPS);
+                assert!((state.amplitude(1).unwrap() + Complex::I).abs() < EPS);
+            }
+        }
+        let cswap = Gate::three(GateKind::Cswap, 0, 1, 2).unwrap();
+        for (start, expected) in [(0usize, 0usize), (1, 3), (2, 2), (3, 1), (4, 4), (5, 7), (6, 6), (7, 5)] {
+            let mut state = StateVector::from_basis(3, start).unwrap();
+            cswap.apply(&mut state).unwrap();
+            assert_eq!(state.probability(expected), Some(1.0), "start={start}");
+        }
     }
 
     #[test]
