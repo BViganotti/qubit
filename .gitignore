@@ -4,3 +4,6 @@
 *.pdb
 .DS_Store
 *.swp
+node_modules/
+.qubit-session.json
+*.log

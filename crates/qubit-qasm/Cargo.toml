@@ -1,0 +1,15 @@
+[package]
+name = "qubit-qasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Bounded OpenQASM 2.0 subset parser and writer for Qubit"
+
+[lints]
+workspace = true
+
+[dependencies]
+qubit-core = { path = "../qubit-core" }

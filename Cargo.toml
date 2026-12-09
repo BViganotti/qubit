@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/qubit-core",
+    "crates/qubit-noise",
+    "crates/qubit-qasm",
+    "crates/qubit-opt",
+    "crates/qubit-studio",
+    "fuzz",
+    "bench",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+authors = ["Qubit contributors"]
+repository = "https://github.com/BViganotti/qubit"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"

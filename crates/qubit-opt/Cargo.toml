@@ -1,0 +1,15 @@
+[package]
+name = "qubit-opt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Circuit optimization and unitary equivalence checking for Qubit"
+
+[lints]
+workspace = true
+
+[dependencies]
+qubit-core = { path = "../qubit-core" }
