@@ -230,3 +230,27 @@ fn uniform_three_qubit_histogram_approaches_three_bits_entropy() {
     let (_, count) = result.histogram.most_common().unwrap();
     assert!(count < 900);
 }
+
+#[test]
+fn disjoint_gates_commute_exactly() {
+    use qubit_core::{Circuit, GateKind, Rng, SimulationOptions, simulate};
+
+    let mut rng = Rng::new(0xC0FFEE);
+    for _ in 0..30 {
+        let angle_a = rng.next_f64() * std::f64::consts::TAU;
+        let angle_b = rng.next_f64() * std::f64::consts::TAU;
+        let mut first = Circuit::new(3, 0).unwrap();
+        first.add_gate(GateKind::Rx, vec![0], vec![angle_a]).unwrap();
+        first.add_gate(GateKind::Ry, vec![2], vec![angle_b]).unwrap();
+        first.add_gate(GateKind::Cx, vec![0, 1], vec![]).unwrap();
+        let mut second = Circuit::new(3, 0).unwrap();
+        second.add_gate(GateKind::Ry, vec![2], vec![angle_b]).unwrap();
+        second.add_gate(GateKind::Rx, vec![0], vec![angle_a]).unwrap();
+        second.add_gate(GateKind::Cx, vec![0, 1], vec![]).unwrap();
+        let a = simulate(&first, &SimulationOptions::default()).unwrap().final_state;
+        let b = simulate(&second, &SimulationOptions::default()).unwrap().final_state;
+        for index in 0..8 {
+            assert!((a.amplitude(index).unwrap() - b.amplitude(index).unwrap()).abs() <= 1e-12);
+        }
+    }
+}
