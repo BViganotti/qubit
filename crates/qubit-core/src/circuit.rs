@@ -381,6 +381,43 @@ pub struct Simulation {
     pub seed: u64,
 }
 
+/// Additional event emitted by a simulation hook after an operation.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HookEvent {
+    /// Label appended to the operation description.
+    pub label: String,
+    /// Optional measurement-like record.
+    pub measurement: Option<MeasurementOutcome>,
+}
+
+/// Optional extension point applied after every circuit operation.
+///
+/// The noise crate uses this to insert stochastic channels without duplicating
+/// the circuit simulator. Hooks must preserve state normalization and must not
+/// mutate the circuit.
+pub trait SimulationHook {
+    /// Called after operation `op_index` has been applied.
+    fn after_operation(
+        &mut self,
+        state: &mut StateVector,
+        op_index: usize,
+        rng: &mut Rng,
+    ) -> CoreResult<Option<HookEvent>>;
+}
+
+struct NoopHook;
+
+impl SimulationHook for NoopHook {
+    fn after_operation(
+        &mut self,
+        _state: &mut StateVector,
+        _op_index: usize,
+        _rng: &mut Rng,
+    ) -> CoreResult<Option<HookEvent>> {
+        Ok(None)
+    }
+}
+
 impl Simulation {
     /// Basis probabilities of the final state.
     #[must_use]
@@ -403,6 +440,15 @@ impl Simulation {
 
 /// Simulates a circuit, applying gates, measurements, resets and barriers.
 pub fn simulate(circuit: &Circuit, options: &SimulationOptions) -> CoreResult<Simulation> {
+    simulate_with_hook(circuit, options, &mut NoopHook)
+}
+
+/// Simulates a circuit with an operation hook (used by noise channels).
+pub fn simulate_with_hook(
+    circuit: &Circuit,
+    options: &SimulationOptions,
+    hook: &mut dyn SimulationHook,
+) -> CoreResult<Simulation> {
     circuit.validate()?;
     let mut state = StateVector::new(circuit.num_qubits())?;
     let mut classical = vec![0u8; circuit.num_clbits()];
@@ -442,6 +488,15 @@ pub fn simulate(circuit: &Circuit, options: &SimulationOptions) -> CoreResult<Si
         if let Some(outcome) = record {
             trace.mix_u64(u64::from(outcome.value));
         }
+
+        let hook_event = hook.after_operation(&mut state, index, &mut rng)?;
+        if let Some(event) = &hook_event {
+            trace.mix_str(&event.label);
+            if let Some(outcome) = event.measurement {
+                trace.mix_u64(u64::from(outcome.value));
+                measurements.push(outcome);
+            }
+        }
         if !state.is_normalized(1e-9) {
             return Err(CoreError::Internal("state lost normalization"));
         }
@@ -458,15 +513,20 @@ pub fn simulate(circuit: &Circuit, options: &SimulationOptions) -> CoreResult<Si
                 } else {
                     None
                 };
+                let operation = match &hook_event {
+                    Some(event) => format!("{} | {}", op.label(), event.label),
+                    None => op.label(),
+                };
+                let hook_measurement = hook_event.as_ref().and_then(|event| event.measurement);
                 steps.push(StepSnapshot {
                     index,
-                    operation: op.label(),
+                    operation,
                     kind: op.kind_name(),
                     norm: state.norm(),
                     amplitudes,
                     probabilities,
                     classical: classical.clone(),
-                    measurement: record,
+                    measurement: record.or(hook_measurement),
                     hash: trace,
                 });
             } else {
@@ -778,5 +838,52 @@ mod tests {
         c.add_gate(GateKind::X, vec![0], vec![]).unwrap();
         let b = simulate(&c, &SimulationOptions::default()).unwrap();
         assert_ne!(a.trace_hash, b.trace_hash);
+    }
+
+    struct FlipAfterFirst {
+        calls: usize,
+    }
+
+    impl SimulationHook for FlipAfterFirst {
+        fn after_operation(
+            &mut self,
+            state: &mut StateVector,
+            op_index: usize,
+            _rng: &mut Rng,
+        ) -> CoreResult<Option<HookEvent>> {
+            self.calls += 1;
+            if op_index == 0 {
+                state.apply_1q(
+                    0,
+                    &[Complex::ZERO, Complex::ONE, Complex::ONE, Complex::ZERO],
+                )?;
+                Ok(Some(HookEvent {
+                    label: "hook:x".to_owned(),
+                    measurement: None,
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+    }
+
+    #[test]
+    fn hooks_run_after_operations_and_are_visible() {
+        let mut c = Circuit::new(1, 0).unwrap();
+        c.add_gate(GateKind::Id, vec![0], vec![]).unwrap();
+        let mut hook = FlipAfterFirst { calls: 0 };
+        let sim = simulate_with_hook(
+            &c,
+            &SimulationOptions {
+                record_steps: true,
+                ..Default::default()
+            },
+            &mut hook,
+        )
+        .unwrap();
+        assert_eq!(hook.calls, 1);
+        assert_eq!(sim.final_state.probability(1), Some(1.0));
+        assert!(sim.steps[0].operation.contains("hook:x"));
+        assert!(sim.steps[0].kind == "gate");
     }
 }

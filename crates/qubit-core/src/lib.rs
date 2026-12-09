@@ -16,11 +16,14 @@ pub mod rng;
 pub mod state;
 pub mod trace;
 
-pub use circuit::{Circuit, CircuitOp, Simulation, StepSnapshot};
+pub use circuit::{
+    run_shots, simulate, simulate_with_hook, Circuit, CircuitOp, HookEvent, ShotResults,
+    Simulation, SimulationHook, SimulationOptions, StepSnapshot,
+};
 pub use complex::Complex;
 pub use error::{CoreError, CoreResult};
 pub use gates::{Gate, GateKind, GateMatrix, UnitarityReport};
-pub use measure::{Histogram, MeasurementOutcome};
+pub use measure::{bits_to_key, key_to_bits, Histogram, MeasurementOutcome};
 pub use rng::Rng;
 pub use state::{StateVector, MAX_QUBITS};
 pub use trace::TraceHash;
