@@ -581,6 +581,13 @@ mod tests {
     }
 
     #[test]
+    fn duplicate_query_keys_keep_first_value() {
+        let query = Query::parse("token=first&token=second").unwrap();
+        assert_eq!(query.get("token"), Some("first"));
+        assert_eq!(query.len(), 2);
+    }
+
+    #[test]
     fn responses_include_security_headers_and_body() {
         let response = Response::json(200, &Json::object().with("ok", true))
             .cookie("qubit_token", "abc")
