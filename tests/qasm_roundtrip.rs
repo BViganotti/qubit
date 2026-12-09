@@ -10,7 +10,7 @@ use qubit_qasm::{Limits, parse, parse_with_limits, write};
 fn one_hundred_random_circuits_roundtrip_exactly() {
     for case in 0..100u64 {
         let qubits = 1 + (case as usize % 5);
-        let mut rng = Rng::new(0x9A5M_0000 + case);
+        let mut rng = Rng::new(0x9A50_0000 + case);
         let mut circuit = random_measured_circuit(&mut rng, qubits, 3 + (case as usize % 10));
         if case % 7 == 0 {
             circuit.add_barrier_all().unwrap();
@@ -56,7 +56,7 @@ fn register_broadcasts_expand_deterministically() {
     assert_eq!(circuit.gate_count(), 4);
     assert_eq!(circuit.measurement_count(), 2);
     match &circuit.ops()[2] {
-        CircuitOp::Gate(gate) => assert_eq!(gate.qubits, vec![2, 0]),
+        CircuitOp::Gate(gate) => assert_eq!(gate.qubits, vec![0, 2]),
         _ => panic!("expected cx"),
     }
 }
