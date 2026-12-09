@@ -16,6 +16,7 @@ const EXAMPLES: &[(&str, &str)] = &[
         "bernstein_vazirani",
         include_str!("../examples/bernstein_vazirani.qasm"),
     ),
+    ("superposition_4q", include_str!("../examples/superposition_4q.qasm")),
 ];
 
 #[test]
